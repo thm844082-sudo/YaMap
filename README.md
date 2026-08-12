@@ -1,72 +1,73 @@
 # YaMap
 
-YaMap is a real-world interactive navigation map with a
-late-2000s Aero-inspired interface.
+YaMap is a real-world interactive navigation map using OpenStreetMap data.
 
 ## Features
 
-- Real OpenStreetMap map tiles
-- Leaflet map rendering
-- Real place search
-- Browser geolocation
+- Real OpenStreetMap map data
+- MapLibre interactive map
+- Custom dark-blue urban map theme
+- Map zooming and panning
+- Place search
+- Search result markers
+- Reverse geocoding
+- Browser GPS tracking
+- Live GPS position
 - Real road routing
-- Route visualization
-- Turn-by-turn route steps
+- Live route progress
+- Automatic route recalculation
+- Dynamic distance remaining
+- Dynamic ETA
+- Turn-by-turn maneuver instructions
+- Spoken Text Assistant
 - WayPoint destination selection
-- Optional Text Assistant
-- Browser speech synthesis
-- Muted urban map presentation
 - Mobile-friendly interface
+- 2000s-inspired Aero interface
+
+## Project Structure
+
+    YaMap/
+    ├── index.html
+    ├── style.css
+    ├── event.js
+    ├── fetch.js
+    ├── script.js
+    └── README.md
 
 ## Technologies
 
 - HTML
 - CSS
 - JavaScript
-- Leaflet
+- MapLibre GL JS
 - OpenStreetMap
+- OpenFreeMap
 - Nominatim
 - OSRM
-- Browser Geolocation API
-- Web Speech API
 
-## Run
+## Run Locally
 
 From the YaMap directory:
 
     python -m http.server 8080 --bind 127.0.0.1
 
-Open:
+Then open:
 
     http://127.0.0.1:8080
 
-## Navigation
-
-1. Press `My Location`.
-2. Allow browser location access.
-3. Search for a destination.
-4. YaMap calculates a road route.
-5. The route is drawn on the map.
-6. Turn instructions appear in the navigation panel.
-7. Text Assistant can be switched ON or OFF.
-
-You can also use `WayPoints` and click a destination directly
-on the map.
-
 ## Map Data
 
-Map tiles are provided by OpenStreetMap.
+YaMap uses OpenStreetMap-derived map data.
 
-Place search uses Nominatim.
+Place search and reverse geocoding use Nominatim.
 
-Road routing uses OSRM.
+Routing uses OSRM.
 
-Please follow the usage policies of the services when deploying
-YaMap publicly.
+Please follow the usage policies and service limitations of each public service before deploying YaMap publicly.
 
 ## Version
 
-0.3.0
+0.5.0
 
 ## License
 

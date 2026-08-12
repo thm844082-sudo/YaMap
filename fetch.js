@@ -1,82 +1,61 @@
-"use strict";
-
 const YaMapAPI = {
-    nominatim:
-        "https://nominatim.openstreetmap.org",
-
-    router:
-        "https://router.project-osrm.org",
-
     async search(query) {
-        const params = new URLSearchParams({
-            q: query.trim(),
-            format: "jsonv2",
-            addressdetails: "1",
-            limit: "8"
-        });
+        const url =
+            "https://nominatim.openstreetmap.org/search?" +
+            new URLSearchParams({
+                q: query,
+                format: "json",
+                addressdetails: "1",
+                limit: "8"
+            });
 
-        const response = await fetch(
-            `${this.nominatim}/search?${params}`
-        );
+        const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error("Search request failed.");
+            throw new Error(`Search HTTP ${response.status}`);
         }
 
         return response.json();
     },
 
     async reverse(lat, lon) {
-        const params = new URLSearchParams({
-            lat,
-            lon,
-            format: "jsonv2",
-            addressdetails: "1"
-        });
+        const url =
+            "https://nominatim.openstreetmap.org/reverse?" +
+            new URLSearchParams({
+                lat,
+                lon,
+                format: "json",
+                zoom: "18",
+                addressdetails: "1"
+            });
 
-        const response = await fetch(
-            `${this.nominatim}/reverse?${params}`
-        );
+        const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error("Reverse geocoding failed.");
+            throw new Error(`Reverse HTTP ${response.status}`);
         }
 
         return response.json();
     },
 
-    async route(points) {
-        if (points.length < 2) {
-            throw new Error("A route needs at least two points.");
-        }
+    async route(start, destination) {
+        const coordinates =
+            `${start.lng},${start.lat};${destination.lng},${destination.lat}`;
 
-        const coordinates = points
-            .map(point =>
-                `${point.lng},${point.lat}`
-            )
-            .join(";");
+        const url =
+            `https://router.project-osrm.org/route/v1/driving/${coordinates}` +
+            `?overview=full&geometries=geojson&steps=true&annotations=true`;
 
-        const params = new URLSearchParams({
-            overview: "full",
-            geometries: "geojson",
-            steps: "true",
-            alternatives: "false"
-        });
-
-        const response = await fetch(
-            `${this.router}/route/v1/driving/${coordinates}?${params}`
-        );
+        const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error("Routing request failed.");
+            throw new Error(`Routing HTTP ${response.status}`);
         }
 
         const data = await response.json();
 
         if (data.code !== "Ok") {
-            throw new Error(
-                data.message || "No route found."
-            );
+            throw new Error(data.message || "Routing failed.");
         }
 
         return data;
