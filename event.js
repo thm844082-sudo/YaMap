@@ -9,74 +9,54 @@ const YaMapEvents = {
         ).addEventListener(
             "submit",
             event => {
-
                 event.preventDefault();
-
                 YaMap.search();
             }
         );
 
         document.getElementById(
             "locationButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.locate()
-        );
-
-        document.getElementById(
-            "waypointButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.openWaypointPanel()
-        );
-
-        document.getElementById(
-            "routeButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.openRoutePanel()
-        );
+        ).onclick =
+            () => YaMap.locate();
 
         document.getElementById(
             "mapButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.openMapPanel()
-        );
+        ).onclick =
+            () => YaMap.openMapPanel();
+
+        document.getElementById(
+            "routeButton"
+        ).onclick =
+            () => YaMap.openRoutePanel();
+
+        document.getElementById(
+            "waypointButton"
+        ).onclick =
+            () => YaMap.openWaypointPanel();
 
         document.getElementById(
             "assistantButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.openAssistantPanel()
-        );
+        ).onclick =
+            () => YaMap.openAssistantPanel();
 
         document.getElementById(
             "todoButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.openTodoPanel()
-        );
+        ).onclick =
+            () => YaMap.openTodoPanel();
 
         document.getElementById(
             "scheduleButton"
-        ).addEventListener(
-            "click",
-            () => YaMap.openSchedulePanel()
-        );
-
-        document.getElementById(
-            "closePanel"
-        ).addEventListener(
-            "click",
-            () => YaMap.closePanel()
-        );
+        ).onclick =
+            () => YaMap.openSchedulePanel();
 
         document.getElementById(
             "assistantToggle"
-        ).addEventListener(
-            "click",
-            () => YaMap.toggleAssistant()
-        );
+        ).onclick =
+            () => YaMap.toggleAssistant();
+
+        document.getElementById(
+            "closePanel"
+        ).onclick =
+            () => YaMap.closePanel();
     }
 };

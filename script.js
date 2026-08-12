@@ -3,88 +3,300 @@
 const YaMap = {
 
     map: null,
-
     userMarker: null,
-
     destinationMarker: null,
-
     routeLayer: null,
 
+    currentLocation: null,
+    destination: null,
     routeData: null,
 
-    currentLocation: null,
-
-    destination: null,
-
     assistantEnabled: true,
-
     waypointMode: false,
 
     initialize() {
 
-        this.map = L.map("map", {
-            zoomControl: true
-        }).setView(
-            [14.5995, 120.9842],
-            6
+        this.map = new maplibregl.Map({
+            container: "map",
+
+            style:
+                "https://tiles.openfreemap.org/styles/liberty",
+
+            center: [120.9842, 14.5995],
+
+            zoom: 6,
+
+            attributionControl: true
+        });
+
+        this.map.addControl(
+            new maplibregl.NavigationControl(),
+            "bottom-right"
         );
 
-        L.tileLayer(
-            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-            {
-                maxZoom: 19,
+        this.map.on("load", () => {
 
-                attribution:
-                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            this.applyYaMapTheme();
+
+            this.setStatus(
+                "Map ready."
+            );
+
+            this.updateZoom();
+
+        });
+
+        this.map.on("mousemove", event => {
+
+            const lng =
+                event.lngLat.lng.toFixed(5);
+
+            const lat =
+                event.lngLat.lat.toFixed(5);
+
+            document.getElementById(
+                "coords"
+            ).textContent =
+                `Coordinates: ${lat}, ${lng}`;
+        });
+
+        this.map.on("zoom", () => {
+            this.updateZoom();
+        });
+
+        this.map.on("click", event => {
+
+            if (!this.waypointMode) {
+                return;
             }
-        ).addTo(this.map);
 
-        this.map.on(
-            "mousemove",
-            event => {
-                this.updateCoordinates(
-                    event.latlng
-                );
+            this.destination = {
+                lat: event.lngLat.lat,
+                lng: event.lngLat.lng
+            };
+
+            this.setDestinationMarker(
+                this.destination
+            );
+
+            this.waypointMode = false;
+
+            this.setStatus(
+                "Destination selected."
+            );
+
+            if (this.currentLocation) {
+                this.routeFromCurrentLocation();
             }
-        );
-
-        this.map.on(
-            "click",
-            event => {
-
-                if (this.waypointMode) {
-
-                    this.destination =
-                        event.latlng;
-
-                    this.setDestinationMarker(
-                        event.latlng
-                    );
-
-                    this.routeFromCurrentLocation();
-
-                    this.waypointMode = false;
-
-                    this.setStatus(
-                        "Destination selected."
-                    );
-                }
-            }
-        );
-
-        this.map.on(
-            "zoomend",
-            () => {
-                document.getElementById(
-                    "zoom"
-                ).textContent =
-                    `Zoom: ${this.map.getZoom()}`;
-            }
-        );
+        });
 
         YaMapEvents.initialize();
+    },
 
-        this.setStatus("Map ready.");
+    applyYaMapTheme() {
+
+        const style =
+            this.map.getStyle();
+
+        if (!style.layers) {
+            return;
+        }
+
+        /*
+         * The source style supplies the real
+         * geographic vector data.
+         *
+         * We recolor the presentation through
+         * MapLibre layers rather than applying
+         * a global CSS filter.
+         */
+
+        const setColor = (
+            layerId,
+            property,
+            value
+        ) => {
+
+            try {
+
+                if (
+                    this.map.getLayer(
+                        layerId
+                    )
+                ) {
+                    this.map.setPaintProperty(
+                        layerId,
+                        property,
+                        value
+                    );
+                }
+
+            } catch (_) {}
+        };
+
+        for (
+            const layer of style.layers
+        ) {
+
+            const id =
+                layer.id.toLowerCase();
+
+            const type =
+                layer.type;
+
+            /*
+             * Water = dark blue
+             */
+
+            if (
+                id.includes("water") &&
+                type === "fill"
+            ) {
+
+                setColor(
+                    layer.id,
+                    "fill-color",
+                    "#102a43"
+                );
+
+                setColor(
+                    layer.id,
+                    "fill-opacity",
+                    1
+                );
+            }
+
+            /*
+             * Parks = muted green
+             */
+
+            if (
+                (
+                    id.includes("park") ||
+                    id.includes("forest") ||
+                    id.includes("grass")
+                ) &&
+                type === "fill"
+            ) {
+
+                setColor(
+                    layer.id,
+                    "fill-color",
+                    "#405844"
+                );
+            }
+
+            /*
+             * Buildings = gray
+             */
+
+            if (
+                id.includes("building") &&
+                type === "fill"
+            ) {
+
+                setColor(
+                    layer.id,
+                    "fill-color",
+                    "#4b5157"
+                );
+
+                setColor(
+                    layer.id,
+                    "fill-opacity",
+                    .9
+                );
+            }
+
+            /*
+             * Road network.
+             */
+
+            if (
+                (
+                    id.includes("road") ||
+                    id.includes("transportation")
+                ) &&
+                type === "line"
+            ) {
+
+                setColor(
+                    layer.id,
+                    "line-color",
+                    "#eeeeea"
+                );
+            }
+        }
+
+        /*
+         * Add our own strong highway overlay
+         * using the source's transportation data
+         * when available.
+         */
+
+        this.addHighwayHighlight();
+    },
+
+    addHighwayHighlight() {
+
+        const style =
+            this.map.getStyle();
+
+        const roadLayer =
+            style.layers.find(layer =>
+                layer.type === "line" &&
+                (
+                    layer.id.includes(
+                        "transportation"
+                    ) ||
+                    layer.id.includes("road")
+                )
+            );
+
+        if (!roadLayer) {
+            return;
+        }
+
+        try {
+
+            this.map.setPaintProperty(
+                roadLayer.id,
+                "line-color",
+                [
+                    "case",
+
+                    [
+                        "match",
+                        [
+                            "get",
+                            "class"
+                        ],
+
+                        [
+                            "motorway",
+                            "motorway_link"
+                        ],
+
+                        true,
+
+                        false
+                    ],
+
+                    "#e1b12c",
+
+                    "#eeeeea"
+                ]
+            );
+
+        } catch (_) {}
+    },
+
+    updateZoom() {
+
+        document.getElementById(
+            "zoom"
+        ).textContent =
+            `Zoom: ${this.map.getZoom().toFixed(1)}`;
     },
 
     setStatus(text) {
@@ -94,23 +306,12 @@ const YaMap = {
         ).textContent = text;
     },
 
-    updateCoordinates(latlng) {
-
-        document.getElementById(
-            "coords"
-        ).textContent =
-            `Coordinates: ${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
-    },
-
     async search() {
 
-        const input =
+        const query =
             document.getElementById(
                 "searchInput"
-            );
-
-        const query =
-            input.value.trim();
+            ).value.trim();
 
         if (!query) {
             return;
@@ -139,23 +340,23 @@ const YaMap = {
             const result =
                 results[0];
 
-            const lat =
-                Number(result.lat);
-
-            const lon =
-                Number(result.lon);
-
-            this.destination =
-                L.latLng(lat, lon);
+            this.destination = {
+                lat: Number(result.lat),
+                lng: Number(result.lon)
+            };
 
             this.setDestinationMarker(
                 this.destination
             );
 
-            this.map.setView(
-                this.destination,
-                15
-            );
+            this.map.flyTo({
+                center: [
+                    this.destination.lng,
+                    this.destination.lat
+                ],
+                zoom: 15,
+                speed: .8
+            });
 
             this.setStatus(
                 result.display_name
@@ -163,8 +364,6 @@ const YaMap = {
 
             if (this.currentLocation) {
                 this.routeFromCurrentLocation();
-            } else {
-                this.openRoutePanel();
             }
 
         } catch (error) {
@@ -177,23 +376,27 @@ const YaMap = {
         }
     },
 
-    setDestinationMarker(latlng) {
+    setDestinationMarker(point) {
 
         if (this.destinationMarker) {
-            this.map.removeLayer(
-                this.destinationMarker
-            );
+            this.destinationMarker.remove();
         }
 
+        const element =
+            document.createElement("div");
+
+        element.className =
+            "destination-marker";
+
         this.destinationMarker =
-            L.marker(
-                latlng
-            )
-            .addTo(this.map)
-            .bindPopup(
-                "<strong>Destination</strong>"
-            )
-            .openPopup();
+            new maplibregl.Marker({
+                element
+            })
+            .setLngLat([
+                point.lng,
+                point.lat
+            ])
+            .addTo(this.map);
     },
 
     locate() {
@@ -201,7 +404,7 @@ const YaMap = {
         if (!navigator.geolocation) {
 
             this.setStatus(
-                "Geolocation is unavailable."
+                "Geolocation unavailable."
             );
 
             return;
@@ -215,40 +418,42 @@ const YaMap = {
 
             position => {
 
-                const lat =
-                    position.coords.latitude;
+                this.currentLocation = {
+                    lat:
+                        position.coords.latitude,
 
-                const lng =
-                    position.coords.longitude;
-
-                this.currentLocation =
-                    L.latLng(lat, lng);
+                    lng:
+                        position.coords.longitude
+                };
 
                 if (this.userMarker) {
-
-                    this.map.removeLayer(
-                        this.userMarker
-                    );
+                    this.userMarker.remove();
                 }
 
-                this.userMarker =
-                    L.circleMarker(
-                        this.currentLocation,
-                        {
-                            radius: 8,
-                            weight: 3,
-                            fillOpacity: .9
-                        }
-                    )
-                    .addTo(this.map)
-                    .bindPopup(
-                        "Your location"
-                    );
+                const element =
+                    document.createElement("div");
 
-                this.map.setView(
-                    this.currentLocation,
-                    16
-                );
+                element.className =
+                    "user-marker";
+
+                this.userMarker =
+                    new maplibregl.Marker({
+                        element
+                    })
+                    .setLngLat([
+                        this.currentLocation.lng,
+                        this.currentLocation.lat
+                    ])
+                    .addTo(this.map);
+
+                this.map.flyTo({
+                    center: [
+                        this.currentLocation.lng,
+                        this.currentLocation.lat
+                    ],
+                    zoom: 16,
+                    speed: .8
+                });
 
                 this.setStatus(
                     "Location found."
@@ -259,19 +464,17 @@ const YaMap = {
                 }
             },
 
-            error => {
-
-                console.error(error);
+            () => {
 
                 this.setStatus(
-                    "Location permission was not granted."
+                    "Location permission denied."
                 );
             },
 
             {
                 enableHighAccuracy: true,
-                maximumAge: 10000,
-                timeout: 15000
+                timeout: 15000,
+                maximumAge: 10000
             }
         );
     },
@@ -282,50 +485,32 @@ const YaMap = {
             !this.currentLocation ||
             !this.destination
         ) {
-
-            this.openRoutePanel();
-
             return;
         }
 
         this.setStatus(
-            "Calculating road route..."
+            "Calculating route..."
         );
 
         try {
 
             const route =
                 await YaMapAPI.route([
-                    {
-                        lat:
-                            this.currentLocation.lat,
-
-                        lng:
-                            this.currentLocation.lng
-                    },
-
-                    {
-                        lat:
-                            this.destination.lat,
-
-                        lng:
-                            this.destination.lng
-                    }
+                    this.currentLocation,
+                    this.destination
                 ]);
 
             this.routeData =
                 route.routes[0];
 
-            this.drawRoute(
-                this.routeData
-            );
+            this.drawRoute();
 
-            this.updateNavigationBar();
+            this.updateNavigation();
 
             this.openRoutePanel();
 
             this.setStatus(
-                "Route calculated."
+                "Route ready."
             );
 
         } catch (error) {
@@ -333,60 +518,76 @@ const YaMap = {
             console.error(error);
 
             this.setStatus(
-                "No drivable route was found."
+                "Unable to calculate route."
             );
         }
     },
 
-    drawRoute(route) {
+    drawRoute() {
 
-        if (this.routeLayer) {
+        if (
+            this.map.getSource(
+                "yamap-route"
+            )
+        ) {
 
             this.map.removeLayer(
-                this.routeLayer
+                "yamap-route-line"
+            );
+
+            this.map.removeSource(
+                "yamap-route"
             );
         }
 
-        this.routeLayer =
-            L.geoJSON(
-                route.geometry,
-                {
-                    style: {
-                        color: "#6eb7e8",
-                        weight: 7,
-                        opacity: .92
-                    }
-                }
-            ).addTo(this.map);
-
-        this.map.fitBounds(
-            this.routeLayer.getBounds(),
+        this.map.addSource(
+            "yamap-route",
             {
-                padding: [70, 70]
+                type: "geojson",
+
+                data: {
+                    type: "Feature",
+
+                    geometry:
+                        this.routeData.geometry
+                }
             }
         );
+
+        this.map.addLayer({
+            id: "yamap-route-line",
+
+            type: "line",
+
+            source: "yamap-route",
+
+            paint: {
+                "line-color": "#c83232",
+                "line-width": 7,
+                "line-opacity": .95
+            },
+
+            layout: {
+                "line-cap": "round",
+                "line-join": "round"
+            }
+        });
     },
 
-    updateNavigationBar() {
+    updateNavigation() {
 
         if (!this.routeData) {
             return;
         }
 
-        const distance =
-            this.routeData.distance;
-
-        const duration =
-            this.routeData.duration;
-
         const km =
-            distance / 1000;
+            this.routeData.distance / 1000;
 
         const minutes =
             Math.max(
                 1,
                 Math.round(
-                    duration / 60
+                    this.routeData.duration / 60
                 )
             );
 
@@ -398,25 +599,22 @@ const YaMap = {
         const firstStep =
             this.routeData.legs?.[0]?.steps?.[0];
 
-        if (firstStep) {
+        if (!firstStep) {
+            return;
+        }
 
-            const instruction =
-                this.stepInstruction(
-                    firstStep
-                );
+        const instruction =
+            this.stepInstruction(
+                firstStep
+            );
 
-            document.getElementById(
-                "routeInstruction"
-            ).textContent =
-                instruction;
+        document.getElementById(
+            "routeInstruction"
+        ).textContent =
+            instruction;
 
-            if (
-                this.assistantEnabled
-            ) {
-                this.speak(
-                    instruction
-                );
-            }
+        if (this.assistantEnabled) {
+            this.speak(instruction);
         }
     },
 
@@ -425,32 +623,13 @@ const YaMap = {
         const maneuver =
             step.maneuver || {};
 
-        const type =
-            maneuver.type || "";
-
         const modifier =
             maneuver.modifier || "";
 
-        const street =
-            step.name
-                ? ` onto ${step.name}`
-                : "";
-
-        if (
-            type === "depart"
-        ) {
-            return `Start navigation${street}.`;
-        }
-
-        if (
-            type === "arrive"
-        ) {
-            return "You have arrived at your destination.";
-        }
-
-        const words = {
+        const names = {
             left: "Turn left",
             right: "Turn right",
+            straight: "Continue straight",
             "slight left":
                 "Keep slightly left",
             "slight right":
@@ -458,16 +637,19 @@ const YaMap = {
             "sharp left":
                 "Make a sharp left",
             "sharp right":
-                "Make a sharp right",
-            straight:
-                "Continue straight"
+                "Make a sharp right"
         };
 
         const action =
-            words[modifier] ||
+            names[modifier] ||
             "Continue";
 
-        return `${action}${street}.`;
+        const road =
+            step.name
+                ? ` onto ${step.name}`
+                : "";
+
+        return `${action}${road}.`;
     },
 
     speak(text) {
@@ -479,7 +661,7 @@ const YaMap = {
             return;
         }
 
-        window.speechSynthesis.cancel();
+        speechSynthesis.cancel();
 
         const utterance =
             new SpeechSynthesisUtterance(
@@ -489,7 +671,7 @@ const YaMap = {
         utterance.rate = .95;
         utterance.pitch = 1;
 
-        window.speechSynthesis.speak(
+        speechSynthesis.speak(
             utterance
         );
     },
@@ -499,12 +681,9 @@ const YaMap = {
         this.assistantEnabled =
             !this.assistantEnabled;
 
-        const button =
-            document.getElementById(
-                "assistantToggle"
-            );
-
-        button.textContent =
+        document.getElementById(
+            "assistantToggle"
+        ).textContent =
             `Text Assistant: ${
                 this.assistantEnabled
                     ? "ON"
@@ -515,17 +694,34 @@ const YaMap = {
             !this.assistantEnabled &&
             "speechSynthesis" in window
         ) {
-            window.speechSynthesis.cancel();
+            speechSynthesis.cancel();
         }
     },
 
     enableWaypointMode() {
 
-        this.waypointMode =
-            true;
+        this.waypointMode = true;
 
         this.setStatus(
             "Click the map to choose a destination."
+        );
+    },
+
+    openMapPanel() {
+
+        this.openPanel(
+            "Map Theme",
+            `
+            <div class="info">
+                <strong>YaMap Urban Theme</strong><br><br>
+                Dark blue water<br>
+                Gray buildings<br>
+                White roads<br>
+                Yellow highways<br>
+                Red navigation route<br>
+                Muted green parks
+            </div>
+            `
         );
     },
 
@@ -533,129 +729,35 @@ const YaMap = {
 
         this.openPanel(
             "Route",
-            `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    Current Route
-                </div>
-
-                <div class="info">
-                    ${
-                        this.routeData
-                            ? "A real road route is active."
-                            : "Search for a destination or click WayPoints."
-                    }
-                </div>
-
-            </div>
-
-            ${
-                this.routeData
-                    ? this.routeStepsHTML()
-                    : ""
-            }
-            `
+            this.routeData
+                ? this.routeStepsHTML()
+                : `
+                    <div class="info">
+                        Search for a destination
+                        or select a WayPoint.
+                    </div>
+                  `
         );
     },
 
     routeStepsHTML() {
 
         const steps =
-            this.routeData
-                ?.legs
+            this.routeData.legs
                 ?.flatMap(
-                    leg =>
-                        leg.steps || []
+                    leg => leg.steps || []
                 ) || [];
 
-        return `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    Turn-by-Turn
+        return steps.map(
+            (step, index) => `
+                <div class="routeStep">
+                    <strong>${index + 1}.</strong>
+                    ${this.escapeHTML(
+                        this.stepInstruction(step)
+                    )}
                 </div>
-
-                ${
-                    steps
-                        .map(
-                            (step, index) => `
-                                <div class="routeStep">
-                                    <strong>
-                                        ${index + 1}.
-                                    </strong>
-                                    ${this.escapeHTML(
-                                        this.stepInstruction(step)
-                                    )}
-                                </div>
-                            `
-                        )
-                        .join("")
-                }
-
-            </div>
-        `;
-    },
-
-    openPanel(title, content) {
-
-        document.getElementById(
-            "panelTitle"
-        ).textContent =
-            title;
-
-        document.getElementById(
-            "panelContent"
-        ).innerHTML =
-            content;
-
-        document.getElementById(
-            "navigationPanel"
-        ).classList.add(
-            "visible"
-        );
-    },
-
-    closePanel() {
-
-        document.getElementById(
-            "navigationPanel"
-        ).classList.remove(
-            "visible"
-        );
-    },
-
-    openMapPanel() {
-
-        this.openPanel(
-            "Map",
             `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    Map Theme
-                </div>
-
-                <div class="info">
-                    YaMap uses real OpenStreetMap
-                    data with a muted urban
-                    navigation presentation.
-                </div>
-
-            </div>
-
-            <div class="panelSection">
-
-                <button
-                    class="aeroButton"
-                    onclick="YaMap.map.setView([14.5995,120.9842],6)"
-                >
-                    Reset Map
-                </button>
-
-            </div>
-            `
-        );
+        ).join("");
     },
 
     openWaypointPanel() {
@@ -665,28 +767,10 @@ const YaMap = {
         this.openPanel(
             "WayPoints",
             `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    Navigation WayPoint
-                </div>
-
-                <div class="info">
-                    Click any location on the map.
-                    YaMap will use that point as
-                    the destination and calculate
-                    a real road route when your
-                    current location is available.
-                </div>
-
+            <div class="info">
+                Click anywhere on the map to
+                select a navigation destination.
             </div>
-
-            <button
-                class="aeroButton"
-                onclick="YaMap.enableWaypointMode()"
-            >
-                Select Another WayPoint
-            </button>
             `
         );
     },
@@ -696,27 +780,20 @@ const YaMap = {
         this.openPanel(
             "Text Assistant",
             `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    Navigation Assistant
-                </div>
-
-                <div class="info">
-                    The assistant can read
-                    navigation instructions
-                    aloud using your browser's
-                    speech system.
-                </div>
-
+            <div class="info">
+                Navigation instructions can be
+                spoken using your browser's
+                speech synthesis.
+                <br><br>
+                Current state:
+                <strong>
+                    ${
+                        this.assistantEnabled
+                            ? "ON"
+                            : "OFF"
+                    }
+                </strong>
             </div>
-
-            <button
-                class="aeroButton"
-                onclick="YaMap.toggleAssistant()"
-            >
-                Toggle Assistant
-            </button>
             `
         );
     },
@@ -726,17 +803,8 @@ const YaMap = {
         this.openPanel(
             "TODO",
             `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    TODO
-                </div>
-
-                <div class="info">
-                    TODO manager is preserved
-                    for navigation planning.
-                </div>
-
+            <div class="info">
+                Navigation planning tasks.
             </div>
             `
         );
@@ -747,33 +815,44 @@ const YaMap = {
         this.openPanel(
             "Schedule",
             `
-            <div class="panelSection">
-
-                <div class="panelTitle">
-                    Schedule
-                </div>
-
-                <div class="info">
-                    Schedule tools are available
-                    for planning trips and events.
-                </div>
-
+            <div class="info">
+                Plan trips and navigation events.
             </div>
             `
         );
     },
 
+    openPanel(title, content) {
+
+        document.getElementById(
+            "panelTitle"
+        ).textContent = title;
+
+        document.getElementById(
+            "panelContent"
+        ).innerHTML = content;
+
+        document.getElementById(
+            "navigationPanel"
+        ).classList.add("visible");
+    },
+
+    closePanel() {
+
+        document.getElementById(
+            "navigationPanel"
+        ).classList.remove("visible");
+    },
+
     escapeHTML(value) {
 
-        const element =
-            document.createElement(
-                "div"
-            );
+        const div =
+            document.createElement("div");
 
-        element.textContent =
+        div.textContent =
             String(value);
 
-        return element.innerHTML;
+        return div.innerHTML;
     }
 };
 

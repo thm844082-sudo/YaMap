@@ -1,133 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YaMap</title>
 
-    <title>YaMap</title>
-
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    >
-
-    <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <div id="app">
 
-    <header class="titlebar">
-        <div class="logo">Y</div>
+<header class="titlebar">
+    <div class="logo">Y</div>
+    <div class="title">YaMap <span>Navigation</span></div>
 
-        <div class="title">
-            YaMap
-            <span>Navigation</span>
-        </div>
-
-        <div class="window-buttons">
-            <button>−</button>
-            <button>□</button>
-            <button>×</button>
-        </div>
-    </header>
-
-    <div class="toolbar">
-
-        <button id="mapButton">Map</button>
-        <button id="routeButton">Route</button>
-        <button id="waypointButton">WayPoints</button>
-        <button id="assistantButton">Text Assistant</button>
-        <button id="todoButton">TODO</button>
-        <button id="scheduleButton">Schedule</button>
-
-        <div class="separator"></div>
-
-        <button id="locationButton">
-            My Location
-        </button>
-
+    <div class="window-buttons">
+        <button>−</button>
+        <button>□</button>
+        <button>×</button>
     </div>
+</header>
 
-    <div class="search">
+<div class="toolbar">
+    <button id="mapButton">Map</button>
+    <button id="routeButton">Route</button>
+    <button id="waypointButton">WayPoints</button>
+    <button id="assistantButton">Text Assistant</button>
+    <button id="todoButton">TODO</button>
+    <button id="scheduleButton">Schedule</button>
+    <span class="separator"></span>
+    <button id="locationButton">My Location</button>
+</div>
 
-        <form id="searchForm">
+<div class="search">
+    <form id="searchForm">
+        <input id="searchInput" type="search"
+               placeholder="Search destination...">
+        <button type="submit">Search</button>
+    </form>
+</div>
 
-            <input
-                id="searchInput"
-                type="search"
-                placeholder="Search destination..."
-            >
+<div id="map"></div>
 
-            <button type="submit">
-                Search
-            </button>
-
-        </form>
-
+<aside id="navigationPanel">
+    <div class="panelHeader">
+        <span id="panelTitle">Navigation</span>
+        <button id="closePanel">×</button>
     </div>
+    <div id="panelContent"></div>
+</aside>
 
-    <div id="map"></div>
+<div id="routeBar">
+    <div id="routeInstruction">No active route</div>
+    <div id="routeInfo">--</div>
 
-    <aside id="navigationPanel">
+    <button id="assistantToggle">
+        Text Assistant: ON
+    </button>
+</div>
 
-        <div class="panelHeader">
-            <span id="panelTitle">
-                Navigation
-            </span>
-
-            <button id="closePanel">
-                ×
-            </button>
-        </div>
-
-        <div id="panelContent"></div>
-
-    </aside>
-
-    <div id="routeBar">
-
-        <div id="routeInstruction">
-            No active route
-        </div>
-
-        <div id="routeInfo">
-            --
-        </div>
-
-        <button id="assistantToggle">
-            Text Assistant: ON
-        </button>
-
-    </div>
-
-    <div id="statusbar">
-
-        <span id="status">
-            Ready
-        </span>
-
-        <span id="coords">
-            Coordinates: --
-        </span>
-
-        <span id="zoom">
-            Zoom: --
-        </span>
-
-        <span class="version">
-            YaMap 0.3.0
-        </span>
-
-    </div>
+<div id="statusbar">
+    <span id="status">Loading map...</span>
+    <span id="coords">Coordinates: --</span>
+    <span id="zoom">Zoom: --</span>
+    <span class="version">YaMap 0.4.0</span>
+</div>
 
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script src="fetch.js"></script>
 <script src="event.js"></script>
 <script src="script.js"></script>
