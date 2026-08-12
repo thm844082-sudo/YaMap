@@ -1,40 +1,22 @@
 # YaMap
 
-YaMap is a real-world interactive mapping application with a
-2008-era Aero-inspired interface.
-
-The interface is designed to resemble the visual language of
-desktop and web applications from the late 2000s while using
-real modern geographic data underneath.
+YaMap is a real-world interactive navigation map with a
+late-2000s Aero-inspired interface.
 
 ## Features
 
 - Real OpenStreetMap map tiles
-- Leaflet interactive map
+- Leaflet map rendering
 - Real place search
-- Search result markers
-- Reverse geocoding
 - Browser geolocation
-- Aero-inspired 2008 interface
-- WayPoint Tools
-- Click-to-place waypoints
-- Waypoint distance calculation
-- Text Assistant
-- Local command parsing
-- TODO manager
-- Schedule/calendar
-- LocalStorage persistence
-- Responsive layout
-
-## Project Structure
-
-    YaMap/
-    ├── index.html
-    ├── style.css
-    ├── event.js
-    ├── fetch.js
-    ├── script.js
-    └── README.md
+- Real road routing
+- Route visualization
+- Turn-by-turn route steps
+- WayPoint destination selection
+- Optional Text Assistant
+- Browser speech synthesis
+- Muted urban map presentation
+- Mobile-friendly interface
 
 ## Technologies
 
@@ -44,73 +26,47 @@ real modern geographic data underneath.
 - Leaflet
 - OpenStreetMap
 - Nominatim
+- OSRM
 - Browser Geolocation API
-- LocalStorage
+- Web Speech API
 
-## API Usage
-
-YaMap uses OpenStreetMap tiles and Nominatim for geocoding.
-
-API requests are centralized inside fetch.js.
-
-The application avoids unnecessary repeated searches and does not
-require an API key for the current services.
-
-When deploying YaMap publicly, follow the usage policies of the
-services being used.
-
-## Run Locally
+## Run
 
 From the YaMap directory:
 
-    python -m http.server 8080
+    python -m http.server 8080 --bind 127.0.0.1
 
-Then open:
+Open:
 
-    http://localhost:8080
+    http://127.0.0.1:8080
 
-## WayPoint Tools
+## Navigation
 
-Enable WayPoint mode and click the map to create waypoints.
+1. Press `My Location`.
+2. Allow browser location access.
+3. Search for a destination.
+4. YaMap calculates a road route.
+5. The route is drawn on the map.
+6. Turn instructions appear in the navigation panel.
+7. Text Assistant can be switched ON or OFF.
 
-YaMap can:
+You can also use `WayPoints` and click a destination directly
+on the map.
 
-- Create waypoints
-- Remove individual waypoints
-- Clear all waypoints
-- Display coordinates
-- Calculate total straight-line distance
+## Map Data
 
-## Text Assistant
+Map tiles are provided by OpenStreetMap.
 
-The Text Assistant currently uses a local command parser.
+Place search uses Nominatim.
 
-Examples:
+Road routing uses OSRM.
 
-    Add a waypoint at Manila
-
-    Add a waypoint at Angeles City
-
-    Show my waypoint count
-
-    Calculate waypoint distance
-
-    Clear waypoints
-
-The assistant does not require an external AI service.
-
-## TODO
-
-Tasks are stored locally using browser LocalStorage.
-
-## Schedule
-
-Schedule entries are stored locally and displayed in the current
-month calendar.
+Please follow the usage policies of the services when deploying
+YaMap publicly.
 
 ## Version
 
-0.2.0
+0.3.0
 
 ## License
 

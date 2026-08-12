@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="YaMap - Real world mapping application">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>YaMap</title>
 
     <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        crossorigin=""
     >
 
     <link rel="stylesheet" href="style.css">
@@ -19,60 +21,46 @@
 
 <div id="app">
 
-    <header class="aero-titlebar">
-        <div class="window-icon">Y</div>
+    <header class="titlebar">
+        <div class="logo">Y</div>
 
-        <div class="window-title">
+        <div class="title">
             YaMap
-            <span>— Real World Mapping</span>
+            <span>Navigation</span>
         </div>
 
         <div class="window-buttons">
-            <button aria-label="Minimize">−</button>
-            <button aria-label="Maximize">□</button>
-            <button aria-label="Close">×</button>
+            <button>−</button>
+            <button>□</button>
+            <button>×</button>
         </div>
     </header>
 
-    <nav class="toolbar">
+    <div class="toolbar">
 
-        <button id="menuMap" class="toolbar-button active">
-            Map
-        </button>
+        <button id="mapButton">Map</button>
+        <button id="routeButton">Route</button>
+        <button id="waypointButton">WayPoints</button>
+        <button id="assistantButton">Text Assistant</button>
+        <button id="todoButton">TODO</button>
+        <button id="scheduleButton">Schedule</button>
 
-        <button id="menuWaypoints" class="toolbar-button">
-            WayPoints
-        </button>
+        <div class="separator"></div>
 
-        <button id="menuAssistant" class="toolbar-button">
-            Text Assistant
-        </button>
-
-        <button id="menuTodo" class="toolbar-button">
-            TODO
-        </button>
-
-        <button id="menuSchedule" class="toolbar-button">
-            Schedule
-        </button>
-
-        <div class="toolbar-separator"></div>
-
-        <button id="locateButton" class="toolbar-button">
+        <button id="locationButton">
             My Location
         </button>
 
-    </nav>
+    </div>
 
-    <section class="searchbar">
+    <div class="search">
 
         <form id="searchForm">
 
             <input
                 id="searchInput"
                 type="search"
-                placeholder="Search for a place, address, city..."
-                autocomplete="off"
+                placeholder="Search destination..."
             >
 
             <button type="submit">
@@ -81,53 +69,65 @@
 
         </form>
 
-    </section>
+    </div>
 
-    <main id="map"></main>
+    <div id="map"></div>
 
-    <aside id="sidePanel" class="side-panel">
+    <aside id="navigationPanel">
 
-        <div class="panel-titlebar">
-            <span id="panelTitle">Map</span>
+        <div class="panelHeader">
+            <span id="panelTitle">
+                Navigation
+            </span>
 
             <button id="closePanel">
                 ×
             </button>
         </div>
 
-        <div id="panelContent" class="panel-content"></div>
+        <div id="panelContent"></div>
 
     </aside>
 
-    <div id="searchResults" class="search-results"></div>
+    <div id="routeBar">
 
-    <div id="statusbar" class="statusbar">
+        <div id="routeInstruction">
+            No active route
+        </div>
 
-        <span id="statusText">
-            Loading map...
+        <div id="routeInfo">
+            --
+        </div>
+
+        <button id="assistantToggle">
+            Text Assistant: ON
+        </button>
+
+    </div>
+
+    <div id="statusbar">
+
+        <span id="status">
+            Ready
         </span>
 
-        <span id="coordinates">
+        <span id="coords">
             Coordinates: --
         </span>
 
-        <span id="zoomLevel">
+        <span id="zoom">
             Zoom: --
         </span>
 
-        <span class="status-right">
-            YaMap 0.2.0
+        <span class="version">
+            YaMap 0.3.0
         </span>
 
     </div>
 
 </div>
 
-<script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    crossorigin=""
-></script>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="fetch.js"></script>
 <script src="event.js"></script>
 <script src="script.js"></script>

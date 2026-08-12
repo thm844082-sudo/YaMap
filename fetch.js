@@ -1,90 +1,84 @@
 "use strict";
 
 const YaMapAPI = {
-    nominatimURL:
+    nominatim:
         "https://nominatim.openstreetmap.org",
 
-    lastSearch: "",
-    lastSearchTime: 0,
+    router:
+        "https://router.project-osrm.org",
 
     async search(query) {
-        const cleanQuery =
-            query.trim();
+        const params = new URLSearchParams({
+            q: query.trim(),
+            format: "jsonv2",
+            addressdetails: "1",
+            limit: "8"
+        });
 
-        if (!cleanQuery) {
-            return [];
-        }
-
-        const now =
-            Date.now();
-
-        if (
-            cleanQuery === this.lastSearch &&
-            now - this.lastSearchTime < 10000
-        ) {
-            return [];
-        }
-
-        this.lastSearch =
-            cleanQuery;
-
-        this.lastSearchTime =
-            now;
-
-        const params =
-            new URLSearchParams({
-                q: cleanQuery,
-                format: "jsonv2",
-                addressdetails: "1",
-                limit: "10"
-            });
-
-        const response =
-            await fetch(
-                `${this.nominatimURL}/search?${params.toString()}`,
-                {
-                    headers: {
-                        "Accept":
-                            "application/json"
-                    }
-                }
-            );
+        const response = await fetch(
+            `${this.nominatim}/search?${params}`
+        );
 
         if (!response.ok) {
-            throw new Error(
-                `Nominatim HTTP ${response.status}`
-            );
+            throw new Error("Search request failed.");
         }
 
-        return await response.json();
+        return response.json();
     },
 
-    async reverse(latitude, longitude) {
-        const params =
-            new URLSearchParams({
-                lat: latitude,
-                lon: longitude,
-                format: "jsonv2",
-                addressdetails: "1"
-            });
+    async reverse(lat, lon) {
+        const params = new URLSearchParams({
+            lat,
+            lon,
+            format: "jsonv2",
+            addressdetails: "1"
+        });
 
-        const response =
-            await fetch(
-                `${this.nominatimURL}/reverse?${params.toString()}`,
-                {
-                    headers: {
-                        "Accept":
-                            "application/json"
-                    }
-                }
-            );
+        const response = await fetch(
+            `${this.nominatim}/reverse?${params}`
+        );
 
         if (!response.ok) {
+            throw new Error("Reverse geocoding failed.");
+        }
+
+        return response.json();
+    },
+
+    async route(points) {
+        if (points.length < 2) {
+            throw new Error("A route needs at least two points.");
+        }
+
+        const coordinates = points
+            .map(point =>
+                `${point.lng},${point.lat}`
+            )
+            .join(";");
+
+        const params = new URLSearchParams({
+            overview: "full",
+            geometries: "geojson",
+            steps: "true",
+            alternatives: "false"
+        });
+
+        const response = await fetch(
+            `${this.router}/route/v1/driving/${coordinates}?${params}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Routing request failed.");
+        }
+
+        const data = await response.json();
+
+        if (data.code !== "Ok") {
             throw new Error(
-                `Reverse geocoding HTTP ${response.status}`
+                data.message || "No route found."
             );
         }
 
-        return await response.json();
+        return data;
     }
 };

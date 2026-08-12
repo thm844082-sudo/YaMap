@@ -4,130 +4,79 @@ const YaMapEvents = {
 
     initialize() {
 
-        document
-            .getElementById("searchForm")
-            .addEventListener(
-                "submit",
-                event => {
-                    event.preventDefault();
+        document.getElementById(
+            "searchForm"
+        ).addEventListener(
+            "submit",
+            event => {
 
-                    YaMap.search();
-                }
-            );
+                event.preventDefault();
 
-        document
-            .getElementById("locateButton")
-            .addEventListener(
-                "click",
-                () => YaMap.locate()
-            );
+                YaMap.search();
+            }
+        );
 
-        document
-            .getElementById("closePanel")
-            .addEventListener(
-                "click",
-                () => YaMap.closePanel()
-            );
-
-        document
-            .getElementById("menuMap")
-            .addEventListener(
-                "click",
-                () => YaMap.openMapPanel()
-            );
-
-        document
-            .getElementById("menuWaypoints")
-            .addEventListener(
-                "click",
-                () => YaMap.openWaypointPanel()
-            );
-
-        document
-            .getElementById("menuAssistant")
-            .addEventListener(
-                "click",
-                () => YaMap.openAssistantPanel()
-            );
-
-        document
-            .getElementById("menuTodo")
-            .addEventListener(
-                "click",
-                () => YaMap.openTodoPanel()
-            );
-
-        document
-            .getElementById("menuSchedule")
-            .addEventListener(
-                "click",
-                () => YaMap.openSchedulePanel()
-            );
-
-        YaMap.map.on(
+        document.getElementById(
+            "locationButton"
+        ).addEventListener(
             "click",
-            event => {
-
-                if (
-                    YaMap.waypointMode
-                ) {
-                    YaMap.addWaypoint(
-                        event.latlng.lat,
-                        event.latlng.lng
-                    );
-                }
-            }
+            () => YaMap.locate()
         );
 
-        YaMap.map.on(
-            "mousemove",
-            event => {
-
-                YaMap.updateCoordinates(
-                    event.latlng.lat,
-                    event.latlng.lng
-                );
-            }
-        );
-
-        document.addEventListener(
-            "keydown",
-            event => {
-
-                if (
-                    event.key === "Escape"
-                ) {
-                    YaMap.disableWaypointMode();
-                    YaMap.hideResults();
-                }
-            }
-        );
-
-        document.addEventListener(
+        document.getElementById(
+            "waypointButton"
+        ).addEventListener(
             "click",
-            event => {
+            () => YaMap.openWaypointPanel()
+        );
 
-                const results =
-                    document.getElementById(
-                        "searchResults"
-                    );
+        document.getElementById(
+            "routeButton"
+        ).addEventListener(
+            "click",
+            () => YaMap.openRoutePanel()
+        );
 
-                const search =
-                    document.querySelector(
-                        ".searchbar"
-                    );
+        document.getElementById(
+            "mapButton"
+        ).addEventListener(
+            "click",
+            () => YaMap.openMapPanel()
+        );
 
-                if (
-                    !results.contains(
-                        event.target
-                    ) &&
-                    !search.contains(
-                        event.target
-                    )
-                ) {
-                    YaMap.hideResults();
-                }
-            }
+        document.getElementById(
+            "assistantButton"
+        ).addEventListener(
+            "click",
+            () => YaMap.openAssistantPanel()
+        );
+
+        document.getElementById(
+            "todoButton"
+        ).addEventListener(
+            "click",
+            () => YaMap.openTodoPanel()
+        );
+
+        document.getElementById(
+            "scheduleButton"
+        ).addEventListener(
+            "click",
+            () => YaMap.openSchedulePanel()
+        );
+
+        document.getElementById(
+            "closePanel"
+        ).addEventListener(
+            "click",
+            () => YaMap.closePanel()
+        );
+
+        document.getElementById(
+            "assistantToggle"
+        ).addEventListener(
+            "click",
+            () => YaMap.toggleAssistant()
         );
     }
 };
