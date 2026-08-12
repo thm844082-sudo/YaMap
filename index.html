@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="YaMap - Real-world interactive map">
+    <meta name="description" content="YaMap - Real world mapping application">
     <title>YaMap</title>
 
     <link
@@ -17,31 +17,110 @@
 
 <body>
 
-<header class="topbar">
-    <div class="brand">YaMap</div>
+<div id="app">
 
-    <form id="searchForm" class="search">
-        <input
-            id="searchInput"
-            type="search"
-            placeholder="Search a place..."
-            autocomplete="off"
-        >
+    <header class="aero-titlebar">
+        <div class="window-icon">Y</div>
 
-        <button type="submit">Search</button>
-    </form>
+        <div class="window-title">
+            YaMap
+            <span>— Real World Mapping</span>
+        </div>
 
-    <button id="locateButton" class="location-button">
-        My Location
-    </button>
-</header>
+        <div class="window-buttons">
+            <button aria-label="Minimize">−</button>
+            <button aria-label="Maximize">□</button>
+            <button aria-label="Close">×</button>
+        </div>
+    </header>
 
-<main id="map"></main>
+    <nav class="toolbar">
 
-<div id="searchResults" class="search-results"></div>
+        <button id="menuMap" class="toolbar-button active">
+            Map
+        </button>
 
-<div id="status" class="status">
-    Loading map...
+        <button id="menuWaypoints" class="toolbar-button">
+            WayPoints
+        </button>
+
+        <button id="menuAssistant" class="toolbar-button">
+            Text Assistant
+        </button>
+
+        <button id="menuTodo" class="toolbar-button">
+            TODO
+        </button>
+
+        <button id="menuSchedule" class="toolbar-button">
+            Schedule
+        </button>
+
+        <div class="toolbar-separator"></div>
+
+        <button id="locateButton" class="toolbar-button">
+            My Location
+        </button>
+
+    </nav>
+
+    <section class="searchbar">
+
+        <form id="searchForm">
+
+            <input
+                id="searchInput"
+                type="search"
+                placeholder="Search for a place, address, city..."
+                autocomplete="off"
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+    </section>
+
+    <main id="map"></main>
+
+    <aside id="sidePanel" class="side-panel">
+
+        <div class="panel-titlebar">
+            <span id="panelTitle">Map</span>
+
+            <button id="closePanel">
+                ×
+            </button>
+        </div>
+
+        <div id="panelContent" class="panel-content"></div>
+
+    </aside>
+
+    <div id="searchResults" class="search-results"></div>
+
+    <div id="statusbar" class="statusbar">
+
+        <span id="statusText">
+            Loading map...
+        </span>
+
+        <span id="coordinates">
+            Coordinates: --
+        </span>
+
+        <span id="zoomLevel">
+            Zoom: --
+        </span>
+
+        <span class="status-right">
+            YaMap 0.2.0
+        </span>
+
+    </div>
+
 </div>
 
 <script
